@@ -59,6 +59,7 @@ progress::-moz-progress-bar { background: var(--giallo); }
 .consigli dt { margin-top: 8px; color: var(--tenue); font-size: 14px; }
 .consigli dd { margin: 0; }
 details { margin: 10px 0; border-radius: 18px; background: var(--carta); padding: 0 16px; }
+details form { padding-bottom: 4px; }
 details .scheda { margin: 0; padding: 0; }
 summary { min-height: 48px; padding: 13px 0; font-weight: 600; cursor: pointer; }
 
@@ -113,6 +114,7 @@ fieldset { min-width: 0; margin: 14px 0; padding: 0; border: 0; }
 .grafico .sinistra { text-anchor: start; }
 .grafico .destra { text-anchor: end; }
 .colonna { fill: var(--giallo); }
+.stima { fill: #8A7A2E; }
 .linea { fill: none; stroke: var(--giallo); stroke-width: 1.6; stroke-linejoin: round; }
 .riferimento { fill: none; stroke: var(--tenue); stroke-width: 1; stroke-dasharray: 4 4; }
 

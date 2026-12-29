@@ -54,6 +54,17 @@ progress::-webkit-progress-bar { background: var(--attiva); }
 progress::-webkit-progress-value { background: var(--giallo); border-radius: 3px; }
 progress::-moz-progress-bar { background: var(--giallo); }
 
+/* Stato di allenamento */
+.forma { padding: 16px; }
+.forma strong { display: block; font-size: 26px; line-height: 1.2; letter-spacing: -.02em; }
+.forma.bene strong { color: var(--giallo); }
+.forma.frena { box-shadow: inset 0 0 0 1px var(--rosso); }
+.forma.frena strong { color: var(--rosso); }
+.forma p { margin: 6px 0 0; color: var(--tenue); font-size: 15px; }
+.forma dl { margin: 12px 0 0; }
+.forma dt { margin-top: 10px; font-size: 14px; font-weight: 600; }
+.forma dd { margin: 0; }
+
 /* Consigli e lavori */
 .consigli { padding: 14px 0; }
 .consigli + .consigli { border-top: 1px solid var(--riga); }

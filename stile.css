@@ -54,6 +54,9 @@ progress::-webkit-progress-bar { background: var(--attiva); }
 progress::-webkit-progress-value { background: var(--giallo); border-radius: 3px; }
 progress::-moz-progress-bar { background: var(--giallo); }
 
+.collegamento { margin: 6px 2px; }
+.collegamento a { display: inline-block; padding: 10px 0; color: var(--giallo); font-weight: 600; text-decoration: none; }
+
 /* Stato di allenamento */
 .forma { padding: 16px; }
 .forma strong { display: block; font-size: 26px; line-height: 1.2; letter-spacing: -.02em; }

@@ -36,6 +36,8 @@ button.riga:active { opacity: .6; }
 .testo small, small { display: block; color: var(--tenue); font-size: 14px; }
 .stato { flex: none; color: var(--tenue); font-size: 14px; }
 .fatta .stato { color: var(--giallo); font-weight: 600; }
+.persa .stato { padding: 4px 10px; border-radius: 999px; background: #3A1D24; color: var(--rosso); font-weight: 600; }
+.persa > .icona:first-of-type { stroke: var(--rosso); }
 .giorno { flex: none; width: 34px; color: var(--tenue); font-size: 12px; text-align: center; }
 .giorno b { display: block; color: var(--testo); font-size: 20px; line-height: 1.2; }
 .giorno.oggi b { color: var(--giallo); }

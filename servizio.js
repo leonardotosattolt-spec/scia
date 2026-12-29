@@ -3,8 +3,8 @@
 
 const ELENCO = {
 "app.js": [
-"23083f4083014dad39f2831ea5289a13f2e0f8c337dc2d857b958f41b565e07c",
-0.117
+"0b8e1e6bd1a1c75d16f25111a16a1a1e70092ffa6a288a0391815d8185059d1b",
+0.143
 ],
 "icone/icona-180.png": [
 "54ad896f2a6bd6b1ad3aa2ae4266168be826ae81ab2f7b036c2cce8d7bd3f338",
@@ -19,7 +19,7 @@ const ELENCO = {
 0.114
 ],
 "index.html": [
-"e76a616ef3cabc08ebeed7a9b3ec21a15be62936c4b7f2175336f1609787af36",
+"b914442e1303ed5a95f0496c4edbfcd5b6a1b0a75066f897a6466d3f64e8a5e0",
 0.016
 ],
 "manifest.webmanifest": [
@@ -27,12 +27,12 @@ const ELENCO = {
 0.004
 ],
 "motore.js": [
-"cbf3419457ceae94d38b3cb4424dd2d7205ee7aea846cf238534ac56f709016e",
+"065b278ace8a7b60ef903c5da9d227706f0bcaa9d6d0e082d06ca5b865dec400",
 0.041
 ],
 "motore.zip": [
-"afa1fb7da99a1e1bdc5c3cf7076c1d83d38ffd3ea492eb82138a170fb279bd49",
-0.63
+"7bcce2d91691a29156fcb56d554ba43578fccd7e97cf930864365037a9d58e0b",
+0.688
 ],
 "pyodide/pyodide-lock.json": [
 "8a70a11baceb44fe9ff4e6100bb7744dc6535f77bd8a064595b087ee2db30e24",
@@ -40,11 +40,11 @@ const ELENCO = {
 ],
 "pyodide/pyodide.asm.mjs": [
 "22514b8be6980e28a02c8b1d6387ce8dfe666fc4edf8d547cff5dce29ff4d972",
-9.217
+9.209
 ],
 "pyodide/pyodide.asm.wasm": [
 "e14d49ceca9b4a0e274ea918f3a898de2d3880b6e5573a6cfe1a2267ecc70329",
-70.756
+70.695
 ],
 "pyodide/pyodide.mjs": [
 "1bb8cc14f9405aaa7cd4e00c12edd0a8539de9cc026618d6ee5a9663f367dc70",
@@ -52,18 +52,18 @@ const ELENCO = {
 ],
 "pyodide/python_stdlib.zip": [
 "2bd3394a145bfbbe5bbc9d9d6ab9136abbb986c6fef6c142b3a2962227aa5c28",
-18.766
+18.75
 ],
 "stile.css": [
-"0ddbe3582d1b463909ce016b18f6783289f60b8615ddc6d2f4cc20c3dee997e5",
-0.086
+"f1ed19618f309d6bc5abd3d3edfa4a5c3f74ed9f170281cd0a715b8650cb5bbf",
+0.087
 ],
 "versione.json": [
-"540c7b9add68995e6d05187b8e02ae40cde04c1b1c8ead3fabbe9d25530a8c5b",
+"d427f9d840bffe0f8560f65f0d5b8cbe83f43e0b621f6b21dd8d74920f37b94e",
 0.0
 ]
 };
-const CACHE = "scia-bb538eb94b37";
+const CACHE = "scia-00dbd399ba8e";
 const intero = (nome) => new URL(nome, self.registration.scope).href;
 
 async function impronta(byte) {

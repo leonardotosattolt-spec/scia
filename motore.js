@@ -28,6 +28,7 @@ function memoria(modo, lavoro) {
 const uguali = (a, b) => a && a.length === b.length && a.every((v, n) => v === b[n]);
 
 /** Salva solo se è cambiato qualcosa. La risposta alla pagina parte dopo il salvataggio. */
+let cambiato = false;
 async function salva() {
   const byte = py.FS.readFile(ARCHIVIO);
   if (uguali(salvato, byte)) return;
@@ -37,6 +38,7 @@ async function salva() {
     throw new Error("Non riesco a salvare: controlla lo spazio libero sul telefono.");
   }
   salvato = byte;
+  cambiato = true;
 }
 
 // --- Copie protette da password ---------------------------------------------
@@ -128,9 +130,10 @@ async function conPython(lavoro) {
 let coda = Promise.resolve();
 self.onmessage = ({ data }) => {
   coda = coda.then(async () => {
+    cambiato = false;
     try {
       const esito = await LAVORI[data.tipo](data);
-      self.postMessage({ id: data.id, esito });
+      self.postMessage({ id: data.id, esito, cambiato });
     } catch (errore) {
       // Gli errori di Python sono lunghi: alla persona basta l'ultima riga
       const testo = String(errore?.message ?? errore).trim().split("\n").pop();

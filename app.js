@@ -1,5 +1,6 @@
 // La pagina di Scia: mostra l'HTML preparato da Python e gli manda i tocchi.
-// Qui non ci sono calcoli né dati: stanno in motore.js, che gira a parte.
+// Qui non ci sono calcoli né dati: stanno in motore.js, che gira a parte e non ha rete.
+// Le uniche richieste verso l'esterno partono da chiama(), qui sotto.
 
 const $ = (cosa) => document.querySelector(cosa);
 const pagina = $("#pagina"), foglio = $("#foglio"), dentroFoglio = $("#foglio > div");
@@ -39,6 +40,7 @@ function accendiMotore() {
     attese.delete(data.id);
     if (data.errore) attesa?.male(new Error(data.errore));
     else attesa?.bene(data.esito);
+    if (data.cambiato) programmaInvio();
   };
   motore.onerror = () => {
     for (const { male } of attese.values()) male(new Error("Il motore dell'app si è fermato."));
@@ -52,7 +54,7 @@ async function esegui(lavoro, modulo) {
   occupato = true;
   const lento = setTimeout(() => { $("#attesa").hidden = false; }, 250);
   try {
-    applica(await lavoro(), modulo);
+    applica(await conRete(lavoro), modulo);
   } catch (errore) {
     if (modulo) mostraErrore(modulo, errore.message);
     else avvisa(errore.message);
@@ -64,6 +66,77 @@ async function esegui(lavoro, modulo) {
 }
 
 const evento = (azione, valore = "", dati = null) => chiedi("evento", { azione, valore, dati });
+
+// --- Il servizio per gli allenatori -----------------------------------------
+
+// Python prepara le richieste, la pagina le manda: solo a questo indirizzo e solo queste
+const SERVIZIO = "https://scia-allenatori.scia-app.workers.dev";
+const RICHIESTE = new Set([
+  "POST /api/inviti/anteprima", "POST /api/inviti/accetta", "GET /api/condivisione",
+  "PUT /api/condivisione/riepilogo", "PUT /api/condivisione/consensi", "DELETE /api/condivisione",
+]);
+
+/** Restituisce { stato, dati }. Stato 0 vuol dire che non c'è stata risposta. */
+async function chiama({ metodo, percorso, corpo, chiave }) {
+  if (!RICHIESTE.has(`${metodo} ${percorso}`)) throw new Error("Richiesta non prevista.");
+  const headers = {};
+  if (chiave) headers.Authorization = `Bearer ${chiave}`;
+  if (corpo) headers["Content-Type"] = "application/json";
+  try {
+    const r = await fetch(SERVIZIO + percorso, {
+      method: metodo, headers, body: corpo ? JSON.stringify(corpo) : undefined,
+      credentials: "omit", cache: "no-store", redirect: "error", referrerPolicy: "no-referrer",
+      signal: AbortSignal.timeout(20000),
+    });
+    return { stato: r.status, dati: await r.json().catch(() => null) };
+  } catch {
+    return { stato: 0, dati: null };
+  }
+}
+
+/** Una operazione di rete alla volta: un invio vecchio non deve arrivare dopo uno nuovo. */
+let fila = Promise.resolve();
+function inFila(lavoro) {
+  const turno = fila.then(lavoro);
+  fila = turno.catch(() => {});
+  return turno;
+}
+
+/** Se Python chiede una chiamata la esegue e gli porta la risposta, finché serve. */
+async function conRete(lavoro) {
+  const r = await lavoro();
+  return r?.rete ? inFila(() => segui(r)) : r;
+}
+
+async function segui(r) {
+  for (let n = 0; r?.rete && n < 4; n++) r = await evento(r.rete.poi, "", await chiama(r.rete));
+  return r;
+}
+
+/** Aggiorna l'allenatore qualche secondo dopo l'ultima modifica, senza fermare chi usa l'app. */
+let invioAtteso, pronta = false;
+function programmaInvio() {
+  if (!pronta) return;
+  clearTimeout(invioAtteso);
+  invioAtteso = setTimeout(() => inFila(async () => {
+    const r = await segui(await evento("invio_sfondo"));
+    if (r?.messaggio) applica(r);
+  }).catch(() => {}), 4000);
+}
+addEventListener("online", programmaInvio);
+
+/** Il codice sta dopo il cancelletto, che non arriva al server. Si toglie subito dall'indirizzo. */
+function leggiInvito() {
+  const codice = /^#invito=(inv_[\w-]{43})$/.exec(location.hash)?.[1] ?? "";
+  if (location.hash) history.replaceState(null, "", location.pathname);
+  return codice;
+}
+let codiceInvito = leggiInvito();
+addEventListener("hashchange", () => {
+  const codice = leggiInvito();
+  if (codice && pronta) esegui(() => evento("invito", codice));
+  else codiceInvito = codice || codiceInvito;
+});
 
 // --- Mostrare le risposte ---------------------------------------------------
 
@@ -163,7 +236,9 @@ document.addEventListener("submit", (e) => {
       consegna(byte);
     }
     return r;
-  }, modulo);
+  }, modulo).then(() => {
+    if (azione === "inizio_fisico") return esegui(() => evento("invito_dopo"));
+  });
 });
 
 // Toccare fuori dal foglio lo chiude
@@ -323,6 +398,15 @@ function invitaAInstallare() {
       subito.onclick = () => (invito ? invito.prompt() : avvisa("Usa il menu del browser, come scritto sopra."));
       pagina.append(subito);
     }
+    if (codiceInvito) {
+      const copia = crea("button", "Copia l'invito");
+      copia.onclick = async () => {
+        try { await navigator.clipboard.writeText(codiceInvito); avvisa("Invito copiato."); }
+        catch { avvisa("Copia non riuscita: copia il link dal messaggio dell'allenatore."); }
+      };
+      riquadro.before(crea("p", "Hai aperto l'invito di un allenatore. Copialo adesso: dentro l'app installata "
+        + "lo incolli in Altro, Allenatore.", "avviso"), copia);
+    }
     pagina.append(oppure, crea("p", "Nel browser i dati restano separati da quelli dell'app installata.", "nota"));
     $("#avvio").hidden = true;
     $("header").hidden = false;
@@ -382,11 +466,15 @@ async function avvia() {
   applica(await evento("apri"));
   $("#avvio").hidden = true;
   $("header").hidden = false;
+  pronta = true;
+  programmaInvio();
+  if (codiceInvito) esegui(() => evento("invito", codiceInvito));
 }
 
 document.addEventListener("visibilitychange", () => {
   if (document.visibilityState !== "visible" || !$("#avvio").hidden || !motore) return;
   cercaAggiornamento();
+  programmaInvio();
   // Se è cambiato il giorno la schermata va rifatta, ma non mentre si scrive
   if (!foglio.open && !pagina.contains(document.activeElement)) esegui(() => evento("apri", "ritorno"));
 });

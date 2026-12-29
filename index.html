@@ -2,14 +2,14 @@
 <html lang="it" translate="no" class="notranslate">
 <head>
 <meta charset="utf-8">
-<!-- La pagina può caricare solo i propri file e non può inviare nulla ad altri siti -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; form-action 'none'; base-uri 'none'">
+<!-- La pagina carica solo i propri file. L'unico altro indirizzo che può chiamare è il servizio per gli allenatori -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' blob:; connect-src 'self' https://scia-allenatori.scia-app.workers.dev; worker-src 'self'; manifest-src 'self'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <meta name="google" content="notranslate">
 <meta name="theme-color" content="#0B1220">
-<meta name="description" content="Scia, il tuo diario di allenamento con il coach. I dati restano sul telefono.">
+<meta name="description" content="Scia, il tuo diario di allenamento con il coach. I dati stanno sul telefono.">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">

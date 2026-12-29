@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="it" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8">
+<!-- La pagina può caricare solo i propri file e non può inviare nulla ad altri siti -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; form-action 'none'; base-uri 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
+<meta name="google" content="notranslate">
+<meta name="theme-color" content="#0B1220">
+<meta name="description" content="Scia, il tuo diario di allenamento con il coach. I dati restano sul telefono.">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Scia">
+<title>Scia</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icone/icona-192.png">
+<link rel="apple-touch-icon" href="icone/icona-180.png">
+<link rel="stylesheet" href="stile.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<header hidden><img src="icone/icona-192.png" alt="" width="32" height="32"><b>Scia</b><span id="versione"></span></header>
+<div id="nuova" role="status" hidden><span></span><button type="button" class="primario">Aggiorna</button></div>
+<main id="pagina" aria-live="off"></main>
+<div id="avvio">
+  <img src="icone/icona-192.png" alt="" width="96" height="96">
+  <h1>Scia</h1>
+  <p id="stato">Apro l'app…</p>
+  <progress id="scarico" max="100" value="0" hidden></progress>
+</div>
+<nav hidden aria-label="Schermate"></nav>
+<dialog id="foglio"><button type="button" class="chiudi" data-a="chiudi" aria-label="Chiudi">×</button><div></div></dialog>
+<div id="messaggio" role="status" hidden></div>
+<div id="attesa" hidden></div>
+<noscript>Scia ha bisogno di JavaScript.</noscript>
+</body>
+</html>

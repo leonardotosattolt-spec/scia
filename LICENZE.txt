@@ -1,0 +1,6 @@
+Scia usa questi componenti di altri autori, ciascuno con la propria licenza:
+
+- Pyodide (Mozilla Public License 2.0): https://github.com/pyodide/pyodide
+- Python (PSF License): https://docs.python.org/3/license.html
+- SQLite (pubblico dominio): https://sqlite.org/copyright.html
+- tzdata, IANA Time Zone Database (Apache 2.0): https://github.com/python/tzdata

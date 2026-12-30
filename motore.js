@@ -6,6 +6,7 @@ import { loadPyodide } from "./pyodide/pyodide.mjs";
 const ARCHIVIO = "/dati/coach.db";
 const TESTA = new TextEncoder().encode("SCIA1\n");
 const GIRI = 600000; // quante volte si rimescola la password: rende lentissimi i tentativi
+const MAX_BYTE = 60 * 1024 * 1024; // come in trasloco.py
 let py, app, salvato = null;
 
 // --- La memoria del telefono ------------------------------------------------
@@ -51,11 +52,36 @@ async function chiave(password, sale) {
     { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
 }
 
+/** Le copie si comprimono prima di cifrarle, per occupare meno spazio su iCloud. */
+async function comprimi(byte) {
+  if (typeof CompressionStream === "undefined") return byte; // telefoni vecchi: copia intera
+  return new Response(new Blob([byte]).stream().pipeThrough(new CompressionStream("gzip"))).arrayBuffer();
+}
+
+/** Si ferma oltre il limite: un file piccolo potrebbe gonfiarsi fino a riempire la memoria. */
+async function espandi(byte) {
+  if (byte[0] !== 0x1f || byte[1] !== 0x8b) return byte; // copia fatta prima della compressione
+  const pezzi = [];
+  let totale = 0;
+  try {
+    const lettore = new Blob([byte]).stream().pipeThrough(new DecompressionStream("gzip")).getReader();
+    for (let r = await lettore.read(); !r.done; r = await lettore.read()) {
+      totale += r.value.length;
+      if (totale > MAX_BYTE) { await lettore.cancel(); break; }
+      pezzi.push(r.value);
+    }
+  } catch {
+    throw new Error("Questa copia è rovinata, oppure il telefono è troppo vecchio per aprirla.");
+  }
+  if (totale > MAX_BYTE) throw new Error("Il file è troppo grande per essere una copia di Scia.");
+  return new Uint8Array(await new Blob(pezzi).arrayBuffer());
+}
+
 /** Formato: SCIA1, 16 byte di sale, 12 di vettore iniziale, poi i dati cifrati e autenticati. */
 async function cifra(byte, password) {
   const sale = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
   const cifrati = await crypto.subtle.encrypt(
-    { name: "AES-GCM", iv, additionalData: TESTA }, await chiave(password, sale), byte);
+    { name: "AES-GCM", iv, additionalData: TESTA }, await chiave(password, sale), await comprimi(byte));
   return new Blob([TESTA, sale, iv, cifrati]).arrayBuffer();
 }
 
@@ -65,12 +91,14 @@ async function decifra(contenuto, password) {
     throw new Error("Questo file non è una copia di Scia.");
   }
   const sale = tutto.slice(n, n + 16), iv = tutto.slice(n + 16, n + 28);
+  let aperto;
   try {
-    return new Uint8Array(await crypto.subtle.decrypt(
+    aperto = new Uint8Array(await crypto.subtle.decrypt(
       { name: "AES-GCM", iv, additionalData: TESTA }, await chiave(password, sale), tutto.slice(n + 28)));
   } catch {
     throw new Error("Password sbagliata, oppure file rovinato.");
   }
+  return espandi(aperto);
 }
 
 // --- Le richieste della pagina ----------------------------------------------
@@ -114,10 +142,10 @@ App("${ARCHIVIO}")
   async esporta({ password }) {
     return cifra(py.FS.readFile(ARCHIVIO), password);
   },
-  async ripristina({ byte, password }) {
+  async ripristina({ byte, password, unisci }) {
     const aperto = await decifra(byte, password);
     return conPython(() => py.runPython(
-      "import json\nlambda app, byte: json.dumps(app.ripristina(byte.to_bytes()))")(app, aperto));
+      `import json\nlambda app, byte: json.dumps(app.${unisci ? "unisci_copia" : "ripristina"}(byte.to_bytes()))`)(app, aperto));
   },
 };
 

@@ -3,7 +3,7 @@
 
 const ELENCO = {
 "app.js": [
-"e5dc1caf24d0f93d228e1ade7ba4290a14c2f334476b77886fca166404db5037",
+"49776692deffa86acb7ff5ed2f107e46517d5c0d1fffff57f27781b29cc3f5a6",
 0.168
 ],
 "icone/icona-180.png": [
@@ -27,12 +27,12 @@ const ELENCO = {
 0.004
 ],
 "motore.js": [
-"065b278ace8a7b60ef903c5da9d227706f0bcaa9d6d0e082d06ca5b865dec400",
-0.041
+"f583bad30dfe821a712657021cd63e7868c273f43fc3737d0a9d2f4db9dc3222",
+0.051
 ],
 "motore.zip": [
-"52f4853e523db3785e4abe83b0287b2c5abc2dbebcd6b632c0b76fde329f6be1",
-0.8
+"aa5ddee38a03a6f2fcf82e2c3a37842e9ef0fa7c42d98dbfea24f93708443b0c",
+0.855
 ],
 "pyodide/pyodide-lock.json": [
 "8a70a11baceb44fe9ff4e6100bb7744dc6535f77bd8a064595b087ee2db30e24",
@@ -40,11 +40,11 @@ const ELENCO = {
 ],
 "pyodide/pyodide.asm.mjs": [
 "22514b8be6980e28a02c8b1d6387ce8dfe666fc4edf8d547cff5dce29ff4d972",
-9.194
+9.188
 ],
 "pyodide/pyodide.asm.wasm": [
 "e14d49ceca9b4a0e274ea918f3a898de2d3880b6e5573a6cfe1a2267ecc70329",
-70.582
+70.535
 ],
 "pyodide/pyodide.mjs": [
 "1bb8cc14f9405aaa7cd4e00c12edd0a8539de9cc026618d6ee5a9663f367dc70",
@@ -52,18 +52,18 @@ const ELENCO = {
 ],
 "pyodide/python_stdlib.zip": [
 "2bd3394a145bfbbe5bbc9d9d6ab9136abbb986c6fef6c142b3a2962227aa5c28",
-18.72
+18.707
 ],
 "stile.css": [
 "d533da337717fc88d8136c20d73f9afe17ff61136389c07aa56a8b66ff537b65",
 0.108
 ],
 "versione.json": [
-"eead2d54c48a6e35d39f4123c262348b239ba677f9019b9921b4042a628a3c30",
+"cedaa68ac0547af7345710d55997a7acb5bb5becf1f85df1bc4404ae45696a1a",
 0.0
 ]
 };
-const CACHE = "scia-309ea61904ef";
+const CACHE = "scia-1623ebe868f0";
 const intero = (nome) => new URL(nome, self.registration.scope).href;
 
 async function impronta(byte) {
@@ -71,16 +71,36 @@ async function impronta(byte) {
   return [...new Uint8Array(somma)].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
+/** Nel telefono i file restano compressi: occupano circa la metà. */
+async function riponi(byte, tipo) {
+  const intera = () => new Response(byte, { headers: { "Content-Type": tipo } });
+  if (typeof CompressionStream === "undefined") return intera();
+  const flusso = new Blob([byte]).stream().pipeThrough(new CompressionStream("gzip"));
+  const stretto = await new Response(flusso).arrayBuffer();
+  if (stretto.byteLength > byte.byteLength * 0.9) return intera(); // era già compresso
+  return new Response(stretto, { headers: { "Content-Type": tipo, "X-Compresso": "gzip" } });
+}
+
+async function riprendi(risposta) {
+  if (!risposta?.headers.get("X-Compresso")) return risposta;
+  const flusso = risposta.body.pipeThrough(new DecompressionStream("gzip"));
+  const byte = await new Response(flusso).arrayBuffer();
+  return new Response(byte, { headers: { "Content-Type": risposta.headers.get("Content-Type") } });
+}
+
 /** Prende il file dalla versione precedente se è identico, altrimenti dalla rete. */
 async function prendi(nome, attesa) {
-  const presente = await caches.match(intero(nome));
-  if (presente && (await impronta(await presente.clone().arrayBuffer())) === attesa) return presente;
+  const presente = await riprendi(await caches.match(intero(nome)));
+  if (presente) {
+    const byte = await presente.arrayBuffer();
+    if ((await impronta(byte)) === attesa) return riponi(byte, presente.headers.get("Content-Type") ?? "");
+  }
   const risposta = await fetch(`${intero(nome)}?v=${attesa.slice(0, 12)}`, { cache: "no-store" });
   if (!risposta.ok) throw new Error(nome);
   const byte = await risposta.arrayBuffer();
   // Un file cambiato a metà pubblicazione, o rovinato, annulla l'aggiornamento
   if ((await impronta(byte)) !== attesa) throw new Error(nome);
-  return new Response(byte, { headers: { "Content-Type": risposta.headers.get("Content-Type") ?? "" } });
+  return riponi(byte, risposta.headers.get("Content-Type") ?? "");
 }
 
 async function installa() {
@@ -107,5 +127,5 @@ self.addEventListener("fetch", (e) => {
   if (e.request.method !== "GET" || !url.href.startsWith(self.registration.scope)) return;
   if (url.search.startsWith("?t=")) return; // il controllo della versione va sempre in rete
   const nome = e.request.mode === "navigate" ? intero("index.html") : url.origin + url.pathname;
-  e.respondWith((async () => (await (await caches.open(CACHE)).match(nome)) ?? fetch(e.request))());
+  e.respondWith((async () => (await riprendi(await (await caches.open(CACHE)).match(nome))) ?? fetch(e.request))());
 });

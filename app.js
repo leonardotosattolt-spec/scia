@@ -229,7 +229,9 @@ document.addEventListener("submit", (e) => {
   const modulo = e.target, azione = modulo.dataset.modulo, dati = campi(modulo);
   const errore = modulo.querySelector(".errore");
   if (errore) errore.hidden = true;
-  if (azione === "decifra") return ripristina(modulo, dati.password);
+  if (azione === "decifra" || azione === "decifra_unisci") {
+    return ripristina(modulo, dati.password, azione === "decifra_unisci");
+  }
   esegui(async () => {
     const r = await evento(azione, "", dati);
     if (r.cifra) {
@@ -339,13 +341,13 @@ function importa(campo) {
   });
 }
 
-function ripristina(modulo, password) {
+function ripristina(modulo, password, unisci) {
   const file = modulo.querySelector("input[type=file]").files[0];
   if (!file) return mostraErrore(modulo, "Scegli il file della copia.");
   if (file.size > 60 * 1024 * 1024) return mostraErrore(modulo, "Il file è troppo grande per essere una copia di Scia.");
   esegui(async () => {
     const byte = await file.arrayBuffer();
-    return chiedi("ripristina", { byte, password }, [byte]);
+    return chiedi("ripristina", { byte, password, unisci }, [byte]);
   }, modulo);
 }
 

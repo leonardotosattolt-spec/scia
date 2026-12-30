@@ -184,6 +184,7 @@ function applica(r, modulo) {
   if (r.chiudi && foglio.open) foglio.close();
   if (r.foglio !== undefined) {
     dentroFoglio.innerHTML = r.foglio;
+    preparaCursori(dentroFoglio);
     if (!foglio.open) foglio.showModal();
     foglio.scrollTop = 0;
   }
@@ -247,6 +248,78 @@ foglio.addEventListener("close", () => {
   dentroFoglio.replaceChildren(); // non lascia password scritte nella pagina
   document.body.append($("#messaggio"));
 });
+
+// --- Cursori da 1 a 10 -------------------------------------------------------
+
+/** Mette il pallino al suo posto. valore null: non si è ancora scelto, e il campo non si manda. */
+function mettiCursore(cursore, valore) {
+  const campo = cursore.querySelector("input");
+  campo.value = valore ?? 1;
+  if (valore) campo.name = cursore.dataset.cursore;
+  else campo.removeAttribute("name");
+  campo.setAttribute("aria-valuetext", valore ? `${valore} su 10` : "non indicato");
+  cursore.querySelector("output").textContent = valore ? `${valore} su 10` : "";
+  cursore.classList.toggle("scelto", Boolean(valore));
+  cursore.style.setProperty("--p", (valore ?? 1) - 1);
+}
+
+/** Fine si accende con almeno una risposta, o quando si svuota un controllo già salvato. */
+function accendiFine(modulo) {
+  modulo.querySelector("button.primario").disabled =
+    !(modulo.dataset.cursori || modulo.querySelector(".scelto, input[type=checkbox]:checked"));
+}
+
+function preparaCursori(dentro) {
+  for (const cursore of dentro.querySelectorAll("[data-cursore]")) {
+    const pista = cursore.querySelector(".pista"), campo = cursore.querySelector("input");
+    const scelto = () => (campo.name ? Number(campo.value) : null);
+    let prima = null, premuto = false;
+    const segui = (e) => {
+      const r = pista.getBoundingClientRect();
+      const passo = Math.round(((e.clientX - r.left - 26) / (r.width - 52)) * 9);
+      mettiCursore(cursore, 1 + Math.min(9, Math.max(0, passo)));
+    };
+    pista.addEventListener("pointerdown", (e) => {
+      if (!e.isPrimary || e.button) return;
+      prima = scelto();
+      premuto = true;
+      pista.setPointerCapture(e.pointerId);
+      segui(e);
+    });
+    pista.addEventListener("pointermove", (e) => { if (premuto && e.isPrimary) segui(e); });
+    pista.addEventListener("pointerup", (e) => {
+      if (!e.isPrimary) return;
+      premuto = false;
+      accendiFine(cursore.closest("form"));
+    });
+    // Il dito stava scorrendo la pagina: la risposta torna com'era
+    pista.addEventListener("pointercancel", () => {
+      if (premuto) mettiCursore(cursore, prima);
+      premuto = false;
+    });
+    // Tastiera e lettore dello schermo
+    campo.addEventListener("input", () => {
+      mettiCursore(cursore, Number(campo.value));
+      accendiFine(cursore.closest("form"));
+    });
+    campo.addEventListener("keydown", (e) => {
+      if (scelto() || !["ArrowLeft", "ArrowDown", "Home", " "].includes(e.key)) return;
+      e.preventDefault(); // da vuoto, questi tasti scelgono 1
+      mettiCursore(cursore, 1);
+      accendiFine(cursore.closest("form"));
+    });
+    mettiCursore(cursore, Number(cursore.dataset.valore) || null);
+  }
+  for (const modulo of dentro.querySelectorAll("[data-cursori]")) {
+    modulo.addEventListener("change", () => accendiFine(modulo));
+    modulo.querySelector("[data-svuota]").addEventListener("click", () => {
+      for (const c of modulo.querySelectorAll("[data-cursore]")) mettiCursore(c, null);
+      for (const c of modulo.querySelectorAll("input[type=checkbox]")) c.checked = false;
+      accendiFine(modulo);
+    });
+    accendiFine(modulo);
+  }
+}
 
 // --- File -------------------------------------------------------------------
 

@@ -122,6 +122,25 @@ fieldset { min-width: 0; margin: 14px 0; padding: 0; border: 0; }
 .filtri { display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 10px; }
 .filtri .campo { margin: 4px 0; }
 
+/* Cursore da 1 a 10. La posizione del pallino, --p da 0 a 9, la mette app.js */
+.cursore { margin: 12px 0; }
+.domanda { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 6px; }
+.domanda output { color: var(--tenue); font-size: 14px; }
+.cursore.scelto output { color: var(--giallo); font-weight: 600; }
+.pista { position: relative; height: 52px; border-radius: 26px; background: var(--fondo); cursor: pointer; touch-action: pan-y; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.punti { position: absolute; inset: 0 23px; display: flex; align-items: center; justify-content: space-between; }
+.punti i { width: 6px; height: 6px; border-radius: 50%; background: #55617A; }
+.pallino { position: absolute; top: 4px; left: calc(4px + (100% - 52px) * var(--p, 0) / 9); width: 44px; height: 44px; border: 2px solid var(--tenue); border-radius: 50%; background: var(--carta); transition: left .12s; }
+.scelto .pallino { border-color: var(--giallo); background: var(--giallo); }
+.pista:focus-within { outline: 2px solid var(--testo); outline-offset: 2px; }
+.pista input[type=range] { position: absolute; inset: 0; width: 100%; min-height: 0; height: 100%; margin: 0; padding: 0; opacity: 0; pointer-events: none; }
+.estremi { display: grid; grid-template-columns: 1fr 1fr 1fr; margin-top: 6px; color: var(--tenue); font-size: 13px; }
+.estremi :nth-child(2) { text-align: center; }
+.estremi :nth-child(3) { text-align: right; }
+.coppia { display: grid; grid-template-columns: 1fr 1fr; }
+.bordo { background: none; box-shadow: inset 0 0 0 1px #55617A; }
+@media (prefers-reduced-motion: reduce) { .pallino { transition: none; } }
+
 /* Grafici */
 .grafico { padding: 14px 12px; }
 .grafico svg { display: block; width: 100%; height: auto; overflow: visible; }

@@ -2,10 +2,12 @@
 // Tiene i dati in un solo file (coach.db) e lo salva dopo ogni modifica.
 
 import { loadPyodide } from "./pyodide/pyodide.mjs";
+import { soloUtile } from "./strava.js";
 
 const ARCHIVIO = "/dati/coach.db";
 const TESTA = new TextEncoder().encode("SCIA1\n");
 const GIRI = 600000; // quante volte si rimescola la password: rende lentissimi i tentativi
+const MAX_IMPORTA = 200 * 1024 * 1024;
 const MAX_BYTE = 60 * 1024 * 1024; // come in trasloco.py
 let py, app, salvato = null;
 
@@ -130,7 +132,15 @@ App("${ARCHIVIO}")
     return r;
   },
   async importa({ file }) {
-    const elenco = py.toPy(file.map((f) => [f.nome, new Uint8Array(f.byte)]));
+    const letti = [];
+    let totale = 0;
+    for (const f of file) {
+      const byte = /\.zip$/i.test(f.name) ? await soloUtile(f) : null;
+      totale += byte?.byteLength ?? f.size;
+      if (totale > MAX_IMPORTA) throw new Error("Sono più di 200 MB: troppi per il telefono. Importali dal PC.");
+      letti.push([f.name, new Uint8Array(byte ?? await f.arrayBuffer())]);
+    }
+    const elenco = py.toPy(letti);
     try {
       return await conPython(() => py.runPython(
         "import json\nlambda app, file: json.dumps(app.importa_file([(n, bytes(b)) for n, b in file]))",

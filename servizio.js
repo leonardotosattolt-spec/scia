@@ -3,8 +3,8 @@
 
 const ELENCO = {
 "app.js": [
-"49776692deffa86acb7ff5ed2f107e46517d5c0d1fffff57f27781b29cc3f5a6",
-0.168
+"6b1dd39eb3294a2056a163911aecce2f2b76abbd603392c4b002426178a64fa8",
+0.165
 ],
 "icone/icona-180.png": [
 "54ad896f2a6bd6b1ad3aa2ae4266168be826ae81ab2f7b036c2cce8d7bd3f338",
@@ -27,12 +27,12 @@ const ELENCO = {
 0.004
 ],
 "motore.js": [
-"f583bad30dfe821a712657021cd63e7868c273f43fc3737d0a9d2f4db9dc3222",
-0.051
+"c5bcf2e310ce7c82bbeef73f6181639fe7bde662d08670fbc775ceda97cf1419",
+0.054
 ],
 "motore.zip": [
-"aa5ddee38a03a6f2fcf82e2c3a37842e9ef0fa7c42d98dbfea24f93708443b0c",
-0.855
+"18e53608499983d833f399abf0265aa8262a8a609d4a2ebf2ab759735639274a",
+0.856
 ],
 "pyodide/pyodide-lock.json": [
 "8a70a11baceb44fe9ff4e6100bb7744dc6535f77bd8a064595b087ee2db30e24",
@@ -40,30 +40,34 @@ const ELENCO = {
 ],
 "pyodide/pyodide.asm.mjs": [
 "22514b8be6980e28a02c8b1d6387ce8dfe666fc4edf8d547cff5dce29ff4d972",
-9.188
+9.186
 ],
 "pyodide/pyodide.asm.wasm": [
 "e14d49ceca9b4a0e274ea918f3a898de2d3880b6e5573a6cfe1a2267ecc70329",
-70.535
+70.518
 ],
 "pyodide/pyodide.mjs": [
 "1bb8cc14f9405aaa7cd4e00c12edd0a8539de9cc026618d6ee5a9663f367dc70",
-0.131
+0.13
 ],
 "pyodide/python_stdlib.zip": [
 "2bd3394a145bfbbe5bbc9d9d6ab9136abbb986c6fef6c142b3a2962227aa5c28",
-18.707
+18.703
 ],
 "stile.css": [
 "d533da337717fc88d8136c20d73f9afe17ff61136389c07aa56a8b66ff537b65",
 0.108
 ],
+"strava.js": [
+"70aad682d630068b59c35839c3457290a451743283d75807134539e00946fa57",
+0.023
+],
 "versione.json": [
-"cedaa68ac0547af7345710d55997a7acb5bb5becf1f85df1bc4404ae45696a1a",
+"9eb8c99c93fa1fbe6d64a563f3ac9be8472918b2464b6b59859a68f65a605fbe",
 0.0
 ]
 };
-const CACHE = "scia-1623ebe868f0";
+const CACHE = "scia-e68d64d56b93";
 const intero = (nome) => new URL(nome, self.registration.scope).href;
 
 async function impronta(byte) {

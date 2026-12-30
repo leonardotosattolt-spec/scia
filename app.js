@@ -328,17 +328,8 @@ function preparaCursori(dentro) {
 
 // --- File -------------------------------------------------------------------
 
-const MAX_MB = 200;
-
 function importa(campo) {
-  const file = [...campo.files];
-  if (file.reduce((somma, f) => somma + f.size, 0) > MAX_MB * 1024 * 1024) {
-    return avvisa(`Sono più di ${MAX_MB} MB: troppi per il telefono. Importali dal PC.`);
-  }
-  esegui(async () => {
-    const letti = await Promise.all(file.map(async (f) => ({ nome: f.name, byte: await f.arrayBuffer() })));
-    return chiedi("importa", { file: letti }, letti.map((f) => f.byte));
-  });
+  esegui(() => chiedi("importa", { file: [...campo.files] }));
 }
 
 function ripristina(modulo, password, unisci) {

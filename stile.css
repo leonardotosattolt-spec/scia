@@ -126,12 +126,17 @@ fieldset { min-width: 0; margin: 14px 0; padding: 0; border: 0; }
 .cursore { margin: 12px 0; }
 .domanda { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 6px; }
 .domanda output { color: var(--tenue); font-size: 14px; }
+.domanda output { margin-left: auto; }
+.togli { min-height: 0; margin: -8px -8px -8px -4px; padding: 8px; background: none; color: var(--tenue); font-size: 14px; }
+.cursore:not(.scelto) .togli, [data-cursori] .togli { display: none; }
 .cursore.scelto output { color: var(--giallo); font-weight: 600; }
 .pista { position: relative; height: 52px; border-radius: 26px; background: var(--fondo); cursor: pointer; touch-action: pan-y; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .punti { position: absolute; inset: 0 23px; display: flex; align-items: center; justify-content: space-between; }
 .punti i { width: 6px; height: 6px; border-radius: 50%; background: #55617A; }
 .pallino { position: absolute; top: 4px; left: calc(4px + (100% - 52px) * var(--p, 0) / 9); width: 44px; height: 44px; border: 2px solid var(--tenue); border-radius: 50%; background: var(--carta); transition: left .12s; }
 .scelto .pallino { border-color: var(--giallo); background: var(--giallo); }
+main .pista { background: var(--carta); }
+main .cursore:not(.scelto) .pallino { background: var(--fondo); }
 .pista:focus-within { outline: 2px solid var(--testo); outline-offset: 2px; }
 .pista input[type=range] { position: absolute; inset: 0; width: 100%; min-height: 0; height: 100%; margin: 0; padding: 0; opacity: 0; pointer-events: none; }
 .estremi { display: grid; grid-template-columns: 1fr 1fr 1fr; margin-top: 6px; color: var(--tenue); font-size: 13px; }

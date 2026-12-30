@@ -167,6 +167,7 @@ function applica(r, modulo) {
     const nome = pagina.contains(attivo) && attivo.name;
     const valore = attivo?.value, tipo = attivo?.type;
     pagina.innerHTML = r.pagina; // Python ha già reso innocui tutti i testi, vedi pezzi.py
+    preparaCursori(pagina);
     if (nome) {
       [...pagina.querySelectorAll("[name]")]
         .find((e) => e.name === nome && (!["checkbox", "radio"].includes(tipo) || e.value === valore))
@@ -265,6 +266,7 @@ function mettiCursore(cursore, valore) {
 
 /** Fine si accende con almeno una risposta, o quando si svuota un controllo già salvato. */
 function accendiFine(modulo) {
+  if (!modulo.matches("[data-cursori]")) return; // gli altri moduli hanno il loro pulsante
   modulo.querySelector("button.primario").disabled =
     !(modulo.dataset.cursori || modulo.querySelector(".scelto, input[type=checkbox]:checked"));
 }
@@ -308,6 +310,7 @@ function preparaCursori(dentro) {
       mettiCursore(cursore, 1);
       accendiFine(cursore.closest("form"));
     });
+    cursore.querySelector("[data-togli]").addEventListener("click", () => mettiCursore(cursore, null));
     mettiCursore(cursore, Number(cursore.dataset.valore) || null);
   }
   for (const modulo of dentro.querySelectorAll("[data-cursori]")) {
